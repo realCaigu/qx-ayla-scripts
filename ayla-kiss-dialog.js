@@ -1,5 +1,4 @@
 // 点任务后显示双按钮样式窗口。
-// Quantumult X 的 htmlMessage 主要用于展示，按钮点击无法像系统对话框那样回传结果。
 const html = `
 <div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:8px 4px 2px;text-align:center;">
   <div style="font-size:18px;font-weight:700;margin-bottom:10px;">美少女 Ayla 小姐</div>
