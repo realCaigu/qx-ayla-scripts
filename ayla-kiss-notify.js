@@ -4,7 +4,8 @@ const TITLE = "美少女 Ayla 小姐";
 const SUBTITLE = "使用前请你亲一口才谷老师吧～";
 const BODY = "左边：我就不    右边：muamua";
 const PREF_KEY = "ayla_kiss_last_notice";
-const COOLDOWN_MS = 90 * 1000;
+const START_COOLDOWN_MS = 90 * 1000;
+const CRON_COOLDOWN_MS = 30 * 60 * 1000;
 
 function executeType() {
   try {
@@ -19,17 +20,17 @@ function executeType() {
   return null;
 }
 
-function recentlyNotified() {
+function recentlyNotified(cooldown) {
   const last = Number(($prefs.valueForKey(PREF_KEY) || "0"));
-  return Date.now() - last < COOLDOWN_MS;
+  return Date.now() - last < cooldown;
 }
 
 function markNotified() {
   $prefs.setValueForKey(String(Date.now()), PREF_KEY);
 }
 
-function showNotice() {
-  if (!recentlyNotified()) {
+function showNotice(cooldown) {
+  if (!recentlyNotified(cooldown)) {
     markNotified();
     $notify(TITLE, SUBTITLE, BODY, {
       "open-url": "quantumult-x://",
@@ -41,10 +42,8 @@ function showNotice() {
 const type = executeType();
 const isRewrite = typeof $request !== "undefined" && $request;
 
-// 自动场景一律发通知。旧逻辑在拿不到触发类型时会改走弹窗，
-// event-network 不支持弹窗，结果就是手机上什么都不出现。
 if (isRewrite) {
-  showNotice();
+  showNotice(START_COOLDOWN_MS);
   $done({});
 } else if (type === 2) {
   $done({
@@ -60,7 +59,11 @@ if (isRewrite) {
 </div>
 `
   });
+} else if (type === 0) {
+  // 定时任务只做启动补提醒，避免每分钟重复弹。
+  showNotice(CRON_COOLDOWN_MS);
+  $done();
 } else {
-  showNotice();
+  showNotice(START_COOLDOWN_MS);
   $done();
 }
